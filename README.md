@@ -6,7 +6,7 @@
 
 **Yechim.** Dispetcher yukning yo‘nalishi va og‘irligini kiritadi. Ilova bo‘sh mashinalardan sig‘imi yetadiganlarini saralaydi, eng kichik yetarli sig‘imni tavsiya qiladi va bandlik foizini ko‘rsatadi. Dispetcher reysni yo‘lga chiqaradi. Yuk yetkazilganda mashina yana bo‘sh transport ro‘yxatiga qaytadi.
 
-[Ochiq demo](https://yukyon-dispetcher.loftyhoneydew8.chatgpt.site) · [GitHub repozitoriy](https://github.com/Bilolxon88/hackathon2)
+[Ochiq demo](https://yukyon-dispetcher.loftyhoneydew8.chatgpt.site) · [GitHub repozitoriy](https://github.com/Bilolxon88/logistics-site)
 
 ## Ishga tushirish
 
@@ -94,3 +94,25 @@ npm run build
 ```
 
 D1 ulanishi `DB` binding orqali beriladi. Bazaga kirish kalitini frontendga qo‘yish talab etilmaydi.
+
+## Cloudflare’ga deploy
+
+Avval Cloudflare CLI’ga kiring va D1 bazasini yarating:
+
+```bash
+npx wrangler login
+npx wrangler d1 create logistics-mobility
+```
+
+Yaratilgan bazaning `database_id` qiymatini `.env` fayliga `CLOUDFLARE_D1_DATABASE_ID` nomi bilan kiriting. Yangi bazaga sxemani bir marta qo‘llang:
+
+```bash
+npm run build
+npx wrangler d1 execute logistics-mobility --remote --file=drizzle/0000_initial_logistics.sql
+```
+
+Keyin build va deployni ishga tushiring:
+
+```bash
+npm run deploy
+```
