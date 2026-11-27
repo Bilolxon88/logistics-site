@@ -1423,6 +1423,12 @@ dd {
   .mobileMenu {
     width: 44px;
   }
+  .map-city {
+    font-size: 24px;
+  }
+  .map-foot {
+    flex-wrap: wrap;
+  }
   .insight-grid {
     grid-template-columns: 1fr;
     gap: 12px;

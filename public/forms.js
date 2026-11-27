@@ -162,7 +162,10 @@ export function openForm(ctx) {
           ? '<button type="button" class="text-link">Tanlash</button>'
           : "");
       const pick = hint.querySelector("button");
-      if (pick) pick.onclick = () => recommend(best.id);
+      if (pick) pick.onclick = () => {
+        recommend(best.id);
+        select.focus();
+      };
     }
     recommend(r?.vehicle_id);
     form.elements.weight.oninput = () => recommend(select.value);

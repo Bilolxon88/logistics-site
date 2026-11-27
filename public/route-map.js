@@ -205,7 +205,7 @@ export function routeMap(trips, selected, zoom = 1) {
             : '<circle r="2.5" fill="#88a89b"/>') +
           '<text x="0" y="' +
           (name === "Toshkent" ? -13 : 20) +
-          '" text-anchor="middle" font-weight="600" font-size="14" font-family="Arial,sans-serif" fill="' +
+          '" class="map-city" text-anchor="middle" font-weight="600" font-size="14" font-family="Arial,sans-serif" fill="' +
           (points.has(name) ? "#f5f9e9" : "#a1b8ad") +
           '" stroke="#173930" stroke-width="4" paint-order="stroke">' +
           name +
