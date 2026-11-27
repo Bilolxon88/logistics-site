@@ -97,7 +97,7 @@ app.innerHTML =
   icon("Globe2", 16) +
   ' O‘zbekiston</div><div id="theme-control">' +
   themeButton(icon) +
-  '</div></div></header><div class="canvas"><section class="heading"><div><div class="eyebrow"><span class="short-line"></span> TRANSPORT VA LOGISTIKA</div><h1>' +
+  '</div></div></header><div class="canvas"><section class="heading"><div><h1>' +
   (dashboard ? "Dispetcher paneli" : page[2]) +
   "</h1><p>" +
   {
@@ -241,7 +241,7 @@ function mapPanel() {
     focus = trips.find((t) => state.selected === t.id);
   return (
     '<div class="map-layout ' +
-    (mapPage ? "large" : "") +
+    (mapPage ? "large" : "dispatch-map") +
     '"><section class="panel map-panel"><div class="panel-title"><h2>' +
     icon("Map", 18) +
     ' Reyslar xaritasi</h2><span class="subtle-tag">' +
@@ -431,8 +431,8 @@ function filterPanel() {
 function render() {
   if (dashboard)
     content.innerHTML =
-      stats() +
       mapPanel() +
+      stats() +
       operations() +
       '<section class="panel"><div class="panel-title"><h2>' +
       icon("Package", 19) +
