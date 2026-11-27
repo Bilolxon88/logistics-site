@@ -1756,7 +1756,7 @@ dd {
 }
 .home-links {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-top: clamp(24px, 4vw, 54px);
 }
@@ -1777,6 +1777,10 @@ dd {
 .home-card:nth-child(3) {
   --card-color: #e9e3fb;
   --card-ink: #57408d;
+}
+.home-card:nth-child(4) {
+  --card-color: #def3ef;
+  --card-ink: #216053;
 }
 .home-card h2 {
   font-size: 21px;
@@ -1804,6 +1808,10 @@ dd {
 [data-theme="dark"] .home-card:nth-child(3) {
   --card-color: #3a304e;
   --card-ink: #e4d5ff;
+}
+[data-theme="dark"] .home-card:nth-child(4) {
+  --card-color: #203e3e;
+  --card-ink: #b9ebe0;
 }
 @media (prefers-reduced-motion: no-preference) {
   .parcel {
@@ -1860,6 +1868,7 @@ dd {
   }
   .home-links {
     gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 500px) {

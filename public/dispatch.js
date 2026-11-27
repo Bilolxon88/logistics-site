@@ -92,6 +92,12 @@ function homePage() {
       "Tahlil",
       "Yetkazmalar va avtopark yuklamasini baholang.",
     ],
+    [
+      "/avtopark",
+      "Truck",
+      "Avtopark",
+      "Bo‘sh transport va uning yuk sig‘imini ko‘ring.",
+    ],
   ];
   return `<header class="home-head">
     <a class="home-brand" href="/"><img src="/favicon.svg" alt="" width="38" height="38"><strong>Logistics &amp; Mobility</strong></a>
