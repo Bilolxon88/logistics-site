@@ -95,7 +95,11 @@ export function serve(db) {
         res.end(readFileSync(resolve(root, "public", asset)));
         return;
       }
-      if (!["/", "/yuklar", "/avtopark", "/xarita"].includes(url.pathname)) {
+      if (
+        !["/", "/yuklar", "/avtopark", "/xarita", "/tahlil"].includes(
+          url.pathname,
+        )
+      ) {
         res.writeHead(404);
         res.end("Sahifa topilmadi");
         return;

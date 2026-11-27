@@ -2,24 +2,30 @@ import { statuses } from "./domain.js";
 import { routeMap } from "./route-map.js";
 import { openForm, openDetails } from "./forms.js";
 import { esc, icon, code, tons, api, empty } from "./ui.js";
+import { downloadShipments, renderAnalytics, summarize } from "./analytics.js";
+import { themeButton, toggleTheme } from "./theme.js";
 
 const pages = [
   ["/", "LayoutDashboard", "Umumiy ko‘rinish"],
   ["/yuklar", "Package", "Yuklar"],
   ["/avtopark", "Truck", "Avtopark"],
   ["/xarita", "Map", "Reyslar xaritasi"],
+  ["/tahlil", "Activity", "Tahlil"],
 ];
 const page = pages.find((p) => p[0] === location.pathname) || pages[0];
 const dashboard = page === pages[0],
   fleet = page === pages[2],
   mapPage = page === pages[3];
+const analytics = page[0] === "/tahlil";
+const filters = fleet ? { free: "Bo‘sh", busy: "Reysda" } : statuses;
+const initialStatus = new URLSearchParams(location.search).get("status");
 const state = {
   trips: [],
   vehicles: [],
   selected: null,
   zoom: 1,
   query: "",
-  filter: "all",
+  filter: Object.hasOwn(filters, initialStatus) ? initialStatus : "all",
 };
 const app = document.getElementById("app");
 document.title = page[2] + " · Logistics & Mobility";
@@ -39,9 +45,27 @@ const badge = (status) =>
   esc(statuses[status] ?? status) +
   "</span>";
 const [year, month, day] = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Tashkent", year: "numeric", month: "2-digit", day: "2-digit",
-}).format(new Date()).split("-");
-const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  timeZone: "Asia/Tashkent",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+})
+  .format(new Date())
+  .split("-");
+const months = [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avgust",
+  "sentabr",
+  "oktabr",
+  "noyabr",
+  "dekabr",
+];
 const date = Number(day) + "-" + months[Number(month) - 1] + " " + year;
 app.innerHTML =
   '<div class="scrim" data-action="menu"></div><aside><a class="brand" href="/"><img src="/favicon.svg" width="38" height="38" alt=""><span>Logistics<em>&amp; Mobility</em></span></a><div class="navlabel">ISH MAYDONI</div><nav>' +
@@ -62,14 +86,18 @@ app.innerHTML =
   '</nav><div class="aside-bottom"><div class="workspace-icon">' +
   icon("Warehouse", 21) +
   '</div><div><b>Demo markazi</b><small>Dispetcher ish joyi</small></div></div></aside><main><header class="top"><div class="crumb">' +
-  '<button class="square mobileMenu" data-action="menu" aria-label="Menyuni ochish" aria-expanded="false">' + icon("Menu", 17) + "</button>" +
+  '<button class="square mobileMenu" data-action="menu" aria-label="Menyuni ochish" aria-expanded="false">' +
+  icon("Menu", 17) +
+  "</button>" +
   '<span class="workspace">' +
   icon("PanelLeft", 17) +
   ' Ish maydoni</span><span class="slash">/</span><b>' +
   page[2] +
-  '</b></div><div class="region">' +
+  '</b></div><div class="top-actions"><div class="region">' +
   icon("Globe2", 16) +
-  ' O‘zbekiston</div></header><div class="canvas"><section class="heading"><div><div class="eyebrow"><span class="short-line"></span> TRANSPORT VA LOGISTIKA</div><h1>' +
+  ' O‘zbekiston</div><div id="theme-control">' +
+  themeButton(icon) +
+  '</div></div></header><div class="canvas"><section class="heading"><div><div class="eyebrow"><span class="short-line"></span> TRANSPORT VA LOGISTIKA</div><h1>' +
   (dashboard ? "Dispetcher paneli" : page[2]) +
   "</h1><p>" +
   {
@@ -77,12 +105,14 @@ app.innerHTML =
     "/yuklar": "Yuklarni toping, reysga biriktiring va holatini yangilang.",
     "/avtopark": "Transport vositalari, haydovchilar va yuk sig‘imi.",
     "/xarita": "Shaharlararo faol reyslarni sxemada kuzating.",
+    "/tahlil":
+      "Yetkazmalar, avtopark sig‘imi va eng yuklama katta yo‘nalishlar.",
   }[page[0]] +
   "</p></div>" +
   actionBtn(
-    fleet ? "Transport qo‘shish" : "Yangi yuk",
-    "new",
-    "Plus",
+    analytics ? "CSV yuklash" : fleet ? "Transport qo‘shish" : "Yangi yuk",
+    analytics ? "export" : "new",
+    analytics ? "Download" : "Plus",
     "btn primary",
   ) +
   '</section><div id="content" aria-busy="true"><div class="empty" role="status">Ma’lumotlar yuklanmoqda…</div></div><footer><span>Logistics &amp; Mobility</span><span>' +
@@ -130,23 +160,41 @@ function stats() {
       "Package",
       "blue",
       "Barcha buyurtmalar",
+      "/yuklar",
     ],
-    ["Yo‘ldagi yuklar", transit, "Route", "mint", "Faol reyslar"],
-    ["Kutilmoqda", waiting, "Clock3", "amber", "Jo‘natish navbatida"],
+    [
+      "Yo‘ldagi yuklar",
+      transit,
+      "Route",
+      "mint",
+      "Faol reyslar",
+      "/yuklar?status=transit",
+    ],
+    [
+      "Kutilmoqda",
+      waiting,
+      "Clock3",
+      "amber",
+      "Jo‘natish navbatida",
+      "/yuklar?status=waiting",
+    ],
     [
       "Bo‘sh transport",
       state.vehicles.filter((v) => !v.busy).length,
       "Truck",
       "violet",
       state.vehicles.length + " ta transportdan",
+      "/avtopark?status=free",
     ],
   ];
   return (
     '<div class="metrics">' +
     kpis
       .map(
-        ([label, num, ico, color, desc]) =>
-          '<article class="metric"><div class="metric-top"><span>' +
+        ([label, num, ico, color, desc, href]) =>
+          '<a class="metric metric-link" href="' +
+          href +
+          '"><div class="metric-top"><span>' +
           label +
           '</span><span class="icon-tile ' +
           color +
@@ -156,11 +204,37 @@ function stats() {
           num +
           "</strong><small>" +
           desc +
-          "</small></article>",
+          "</small></a>",
       )
       .join("") +
     "</div>"
   );
+}
+function operations() {
+  const { counts, fleetUse, activeWeight, deliveryRate } = summarize(
+    state.trips,
+    state.vehicles,
+  );
+  const next = state.trips.filter((t) => t.status === "waiting").at(-1);
+  const recommended =
+    next &&
+    state.vehicles
+      .filter((v) => !v.busy && v.capacity >= next.weight)
+      .sort((a, b) => a.capacity - b.capacity || a.id - b.id)[0];
+  const waiting = !next
+    ? "<p>Barcha yuklar bo‘yicha reys belgilangan.</p>"
+    : `<h3>${esc(next.cargo)}</h3><p>${esc(next.origin)} → ${esc(next.destination)} · ${tons(next.weight)}</p>
+    <span class="queue-note">${icon(recommended ? "Truck" : "Info", 15)}
+    ${recommended ? esc(recommended.model) + " mos keladi" : "Hozir mos bo‘sh transport yo‘q"}</span>
+    <button class="btn queue-button" data-plan="${next.id}">${icon("Route", 16)} Reysni rejalash</button>`;
+  return `<div class="insight-grid operations-grid">
+    <section class="panel"><div class="panel-title"><h2>${icon("Clock3", 18)} Jo‘natish navbati</h2><span class="count">${counts.waiting} ta</span></div>
+    <div class="queue-card">${waiting}</div></section>
+    <section class="panel"><div class="panel-title"><h2>${icon("Gauge", 18)} Avtopark yuklamasi</h2><a class="text-link" href="/tahlil">Tahlil</a></div>
+    <div class="chart"><div class="chart-item"><span>Faol transport sig‘imi bandligi</span><strong>${fleetUse}%</strong></div><div class="chart-track"><div class="chart-fill transit" style="width:${fleetUse}%"></div></div>
+    <div class="chart-item"><span>Yetkazilgan yuklar ulushi</span><strong>${deliveryRate}%</strong></div><div class="chart-track"><div class="chart-fill delivered" style="width:${deliveryRate}%"></div></div>
+    <small class="chart-caption">Yo‘lda ${tons(activeWeight)} yuk</small></div></section>
+  </div>`;
 }
 function mapPanel() {
   const trips = active(),
@@ -189,9 +263,11 @@ function mapPanel() {
       ? esc(focus.origin) +
         " <span>—</span> " +
         esc(focus.destination) +
-        "<b>" +
+        '<button class="text-link map-details" data-detail="shipments:' +
+        focus.id +
+        '">' +
         code(focus.id) +
-        "</b>"
+        " · Tafsilotlar</button>"
       : "Faol reys mavjud emas") +
     '</div></section><section class="panel active-panel"><div class="panel-title"><h2>' +
     icon("Activity", 19) +
@@ -325,7 +401,6 @@ function filtered() {
   });
 }
 function filterPanel() {
-  const options = fleet ? { free: "Bo‘sh", busy: "Reysda" } : statuses;
   return (
     '<section class="panel directory"><div class="tools"><label class="search">' +
     icon("Search", 17) +
@@ -336,7 +411,7 @@ function filterPanel() {
     '"></label><label class="filter">' +
     icon("SlidersHorizontal", 16) +
     '<select aria-label="Holat bo‘yicha filtr" id="filter"><option value="all">Barcha holatlar</option>' +
-    Object.entries(options)
+    Object.entries(filters)
       .map(
         ([v, label]) =>
           '<option value="' +
@@ -358,14 +433,20 @@ function render() {
     content.innerHTML =
       stats() +
       mapPanel() +
+      operations() +
       '<section class="panel"><div class="panel-title"><h2>' +
       icon("Package", 19) +
       ' So‘nggi yuklar</h2><a class="text-link" href="/yuklar">Barchasini ko‘rish</a></div>' +
       rows(state.trips.slice(0, 5)) +
       "</section>";
-  else content.innerHTML = mapPage ? mapPanel() : filterPanel();
+  else
+    content.innerHTML = analytics
+      ? renderAnalytics(state.trips, state.vehicles)
+      : mapPage
+        ? mapPanel()
+        : filterPanel();
 }
-function open(kind, id, mode) {
+function open(kind, id, mode, status) {
   const record = (kind === "vehicles" ? state.vehicles : state.trips).find(
     (r) => r.id === id,
   );
@@ -375,7 +456,9 @@ function open(kind, id, mode) {
     state,
     notify,
     refresh,
+    status,
     edit: () => open(kind, id, "edit"),
+    complete: () => open(kind, id, "edit", "delivered"),
   };
   if (mode === "detail") openDetails(ctx);
   else openForm(ctx);
@@ -383,6 +466,10 @@ function open(kind, id, mode) {
 app.addEventListener("click", (e) => {
   const btn = e.target.closest("button,[data-action]");
   if (!btn) return;
+  if (btn.dataset.plan) {
+    open("shipments", Number(btn.dataset.plan), "edit", "transit");
+    return;
+  }
   if (btn.dataset.detail) {
     const [kind, id] = btn.dataset.detail.split(":");
     open(kind, +id, "detail");
@@ -397,8 +484,24 @@ app.addEventListener("click", (e) => {
     return;
   }
   switch (btn.dataset.action) {
+    case "theme": {
+      toggleTheme();
+      const control = document.querySelector("#theme-control");
+      control.innerHTML = themeButton(icon);
+      control.firstElementChild.focus();
+      break;
+    }
+    case "export":
+      if (state.trips.length) downloadShipments(state.trips);
+      else notify("Eksport qilish uchun yuk yozuvi yo‘q.");
+      break;
     case "menu":
-      document.querySelector(".mobileMenu").setAttribute("aria-expanded", String(app.classList.toggle("nav-open")));
+      document
+        .querySelector(".mobileMenu")
+        .setAttribute(
+          "aria-expanded",
+          String(app.classList.toggle("nav-open")),
+        );
       break;
     case "retry":
       refresh();
@@ -423,5 +526,8 @@ app.addEventListener("input", (e) => {
   document.querySelector("#results").innerHTML = fleet
     ? transportCards(filtered())
     : rows(filtered());
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  document.querySelector("#theme-control").innerHTML = themeButton(icon);
 });
 refresh();

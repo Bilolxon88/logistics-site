@@ -84,7 +84,7 @@ export function openForm(ctx) {
         "Holat",
         '<select name="status">' +
           Object.entries(statuses)
-            .map(([k, v]) => opt(k, v, r?.status ?? "waiting"))
+            .map(([k, v]) => opt(k, v, ctx.status ?? r?.status ?? "waiting"))
             .join("") +
           "</select>",
       ) +
@@ -194,7 +194,7 @@ export function openForm(ctx) {
   };
 }
 export function openDetails(ctx) {
-  const { kind, record: r, notify, refresh, edit } = ctx,
+  const { kind, record: r, notify, refresh, edit, complete } = ctx,
     vehicle = kind === "vehicles";
   const details = vehicle
     ? [
@@ -220,13 +220,21 @@ export function openDetails(ctx) {
             "<div><dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd></div>",
         )
         .join("") +
-      '</dl><p class="form-error" role="alert"></p><div class="dialog-actions"><button class="btn danger" id="delete">' +
+      "</dl>" +
+      (r.status === "transit"
+        ? '<button class="btn quick-complete" id="complete">' +
+          icon("CheckCheck", 17) +
+          " Yetkazilganini qayd etish</button>"
+        : "") +
+      '<p class="form-error" role="alert"></p><div class="dialog-actions"><button class="btn danger" id="delete">' +
       icon("Trash2", 16) +
       ' O‘chirish</button><button class="btn primary" id="edit">' +
       icon("Pencil", 16) +
       " Tahrirlash</button></div>",
   );
   d.querySelector("#edit").onclick = edit;
+  const completeButton = d.querySelector("#complete");
+  if (completeButton) completeButton.onclick = complete;
   d.querySelector("#delete").onclick = () => {
     const box = modal(
       "Yozuv o‘chirilsinmi?",

@@ -25,6 +25,7 @@ Brauzerda [dispetcher panelini oching](http://127.0.0.1:4178). Birinchi so‘rov
 3. **Reyslar xaritasi**da yangi reysni tanlang. Xarita shaharlarga bog‘langan sxematik yo‘nalishni ko‘rsatadi. Transport belgisi tanlangan reysni anglatadi.
 4. **Avtopark**da mashina reysda ekanini tekshiring. Yuk tafsilotidan **Tahrirlash → Yetkazildi** qilib saqlang. Mashina bo‘shaydi.
 5. Yuk nomi yoki raqami bo‘yicha qidiring, holat bo‘yicha filtrlang. Tafsilot oynasidan yozuvni tahrirlash va o‘chirish mumkin.
+6. **Tahlil** sahifasida faol avtopark sig‘imi, yetkazmalar va yo‘nalish yuklamasini ko‘ring. **CSV yuklash** tugmasi yuk yozuvlarini eksport qiladi. Yuqori paneldagi rejim tugmasi tanlovni brauzerda saqlaydi.
 
 ## Baza va biznes qoidalari
 
@@ -77,7 +78,7 @@ Xato namunasi — `409 Conflict` va `{"error":"Bu transport boshqa faol reysda."
 
 ## Texnologiyalar va tekshiruv
 
-Frontend o‘zbekcha JavaScript modullari, CSS va interaktiv SVG xaritadan iborat. To‘rtta sahifada bitta REST backend ishlaydi. Lokal rejimda Node.js va SQLite, hostingda Vinext, Cloudflare Worker va D1 ishlatiladi. Drizzle sxemasi va SQL migratsiyasi repoda saqlanadi. Namunaviy yozuvlar ochiq demo uchun mo‘ljallangan.
+Frontend o‘zbekcha JavaScript modullari, CSS va interaktiv SVG xaritadan iborat. Beshta sahifada bitta REST backend ishlaydi. Lokal rejimda Node.js va SQLite, hostingda Vinext, Cloudflare Worker va D1 ishlatiladi. Drizzle sxemasi va SQL migratsiyasi repoda saqlanadi. Namunaviy yozuvlar ochiq demo uchun mo‘ljallangan.
 
 ```bash
 npm test

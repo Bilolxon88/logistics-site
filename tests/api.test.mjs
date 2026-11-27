@@ -81,6 +81,6 @@ test("REST CRUD, server validation, assignment conflicts, restart and empty resu
   await req("vehicles", "PATCH", vehicle, 405);
   await req("shipments?status=unknown", "GET", undefined, 400);
   assert.deepEqual(await req("shipments?q=sinov"), []);
-  for (const page of ["/", "/yuklar", "/avtopark", "/xarita"])
+  for (const page of ["/", "/yuklar", "/avtopark", "/xarita", "/tahlil"])
     assert.equal((await fetch(base + page)).status, 200);
 });
