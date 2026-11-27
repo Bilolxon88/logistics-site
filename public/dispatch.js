@@ -1,0 +1,428 @@
+import { statuses } from "./domain.js";
+import { routeMap } from "./route-map.js";
+import { openForm, openDetails } from "./forms.js";
+import { esc, icon, code, tons, api, empty } from "./ui.js";
+
+const pages = [
+  ["/", "LayoutDashboard", "Umumiy ko‘rinish"],
+  ["/yuklar", "Package", "Yuklar"],
+  ["/avtopark", "Truck", "Avtopark"],
+  ["/xarita", "Map", "Reyslar xaritasi"],
+];
+const page = pages.find((p) => p[0] === location.pathname) || pages[0];
+const dashboard = page === pages[0],
+  fleet = page === pages[2],
+  mapPage = page === pages[3];
+const state = {
+  trips: [],
+  vehicles: [],
+  selected: null,
+  zoom: 1,
+  query: "",
+  filter: "all",
+};
+const app = document.getElementById("app");
+document.title = page[2] + " · Logistics & Mobility";
+const actionBtn = (label, action, ico, style = "btn") =>
+  '<button class="' +
+  style +
+  '" data-action="' +
+  action +
+  '">' +
+  (ico ? icon(ico, 17) : "") +
+  label +
+  "</button>";
+const badge = (status) =>
+  '<span class="badge ' +
+  status +
+  '"><i></i>' +
+  esc(statuses[status] ?? status) +
+  "</span>";
+const date = new Intl.DateTimeFormat("uz-Latn-UZ", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Tashkent",
+}).format(new Date());
+app.innerHTML =
+  '<div class="scrim" data-action="menu"></div><aside><a class="brand" href="/"><img src="/favicon.svg" width="38" height="38" alt=""><span>Logistics<em>&amp; Mobility</em></span></a><div class="navlabel">ISH MAYDONI</div><nav>' +
+  pages
+    .map(
+      ([href, i, label]) =>
+        '<a href="' +
+        href +
+        '" ' +
+        (href === page[0] ? 'class="current" aria-current="page"' : "") +
+        ">" +
+        icon(i, 19) +
+        "<span>" +
+        label +
+        "</span></a>",
+    )
+    .join("") +
+  '</nav><div class="aside-bottom"><div class="workspace-icon">' +
+  icon("Warehouse", 21) +
+  '</div><div><b>Demo markazi</b><small>Dispetcher ish joyi</small></div></div></aside><main><header class="top"><div class="crumb">' +
+  actionBtn("", "menu", "Menu", "square mobileMenu") +
+  '<span class="workspace">' +
+  icon("PanelLeft", 17) +
+  ' Ish maydoni</span><span class="slash">/</span><b>' +
+  page[2] +
+  '</b></div><div class="region">' +
+  icon("Globe2", 16) +
+  ' O‘zbekiston</div></header><div class="canvas"><section class="heading"><div><div class="eyebrow"><span class="short-line"></span> TRANSPORT VA LOGISTIKA</div><h1>' +
+  (dashboard ? "Dispetcher paneli" : page[2]) +
+  "</h1><p>" +
+  {
+    "/": "Yuklar, transport va faol reyslar bir joyda.",
+    "/yuklar": "Yuklarni toping, reysga biriktiring va holatini yangilang.",
+    "/avtopark": "Transport vositalari, haydovchilar va yuk sig‘imi.",
+    "/xarita": "Shaharlararo faol reyslarni sxemada kuzating.",
+  }[page[0]] +
+  "</p></div>" +
+  actionBtn(
+    fleet ? "Transport qo‘shish" : "Yangi yuk",
+    "new",
+    "Plus",
+    "btn primary",
+  ) +
+  '</section><div id="content" aria-busy="true"><div class="empty" role="status">Ma’lumotlar yuklanmoqda…</div></div><footer><span>Logistics &amp; Mobility</span><span>' +
+  icon("CalendarDays", 14) +
+  " " +
+  esc(date) +
+  '</span></footer></div></main><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="notice" role="status"></div>';
+const content = document.querySelector("#content");
+const active = () => state.trips.filter((t) => t.status === "transit");
+function notify(msg) {
+  const n = document.querySelector("#notice");
+  n.textContent = msg;
+  n.classList.add("show");
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(() => n.classList.remove("show"), 3000);
+}
+async function refresh() {
+  try {
+    const [trips, vehicles] = await Promise.all([
+      api("shipments"),
+      api("vehicles"),
+    ]);
+    Object.assign(state, { trips, vehicles });
+    if (!active().some((t) => t.id === state.selected))
+      state.selected = active()[0]?.id ?? null;
+    render();
+  } catch {
+    content.innerHTML =
+      '<div class="empty" role="alert">' +
+      icon("TriangleAlert") +
+      "<strong>Ma’lumotlarni yuklab bo‘lmadi</strong><span>Ulanishni tekshiring va qayta urinib ko‘ring.</span>" +
+      actionBtn("Qayta urinish", "retry", "RotateCcw") +
+      "</div>";
+  } finally {
+    content.setAttribute("aria-busy", "false");
+  }
+}
+function stats() {
+  const transit = active().length,
+    waiting = state.trips.filter((t) => t.status === "waiting").length;
+  const kpis = [
+    [
+      "Jami yuklar",
+      state.trips.length,
+      "Package",
+      "blue",
+      "Barcha buyurtmalar",
+    ],
+    ["Yo‘ldagi yuklar", transit, "Route", "mint", "Faol reyslar"],
+    ["Kutilmoqda", waiting, "Clock3", "amber", "Jo‘natish navbatida"],
+    [
+      "Bo‘sh transport",
+      state.vehicles.filter((v) => !v.busy).length,
+      "Truck",
+      "violet",
+      state.vehicles.length + " ta transportdan",
+    ],
+  ];
+  return (
+    '<div class="metrics">' +
+    kpis
+      .map(
+        ([label, num, ico, color, desc]) =>
+          '<article class="metric"><div class="metric-top"><span>' +
+          label +
+          '</span><span class="icon-tile ' +
+          color +
+          '">' +
+          icon(ico, 19) +
+          "</span></div><strong>" +
+          num +
+          "</strong><small>" +
+          desc +
+          "</small></article>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function mapPanel() {
+  const trips = active(),
+    focus = trips.find((t) => state.selected === t.id);
+  return (
+    '<div class="map-layout ' +
+    (mapPage ? "large" : "") +
+    '"><section class="panel map-panel"><div class="panel-title"><h2>' +
+    icon("Map", 18) +
+    ' Reyslar xaritasi</h2><span class="subtle-tag">' +
+    icon("Layers", 14) +
+    ' Sxema</span></div><div class="mapbox">' +
+    routeMap(trips, state.selected, state.zoom) +
+    '<span class="maplabel"><i></i> O‘ZBEKISTON</span><div class="map-controls"><button data-action="zoom-in" aria-label="Xaritani yaqinlashtirish" ' +
+    (state.zoom >= 2 ? "disabled" : "") +
+    ">" +
+    icon("Plus", 17) +
+    '</button><button data-action="zoom-out" aria-label="Xaritani uzoqlashtirish" ' +
+    (state.zoom <= 1 ? "disabled" : "") +
+    ">" +
+    icon("Minus", 17) +
+    '</button></div><div class="map-legend"><i></i> Faol yo‘nalish</div></div><div class="map-foot">' +
+    icon("CircleDot", 15) +
+    " " +
+    (focus
+      ? esc(focus.origin) +
+        " <span>—</span> " +
+        esc(focus.destination) +
+        "<b>" +
+        code(focus.id) +
+        "</b>"
+      : "Faol reys mavjud emas") +
+    '</div></section><section class="panel active-panel"><div class="panel-title"><h2>' +
+    icon("Activity", 19) +
+    ' Faol reyslar</h2><span class="count">' +
+    trips.length +
+    '</span></div><div class="active-list">' +
+    (trips.length
+      ? trips
+          .map(
+            (t) =>
+              '<button class="trip ' +
+              (t.id === state.selected ? "chosen" : "") +
+              '" data-trip="' +
+              t.id +
+              '" aria-pressed="' +
+              (t.id === state.selected) +
+              '"><span class="trip-top"><small>' +
+              code(t.id) +
+              "</small>" +
+              badge(t.status) +
+              "</span><b>" +
+              esc(t.origin) +
+              " " +
+              icon("ArrowRight", 15) +
+              " " +
+              esc(t.destination) +
+              '</b><span class="trip-detail">' +
+              icon("Truck", 14) +
+              " " +
+              esc(t.plate) +
+              " <i>·</i> " +
+              tons(t.weight) +
+              "</span></button>",
+          )
+          .join("")
+      : empty(
+          "Faol reys yo‘q",
+          "Yukni yo‘lga chiqarsangiz, shu yerda ko‘rinadi.",
+        )) +
+    "</div></section></div>"
+  );
+}
+function rows(items) {
+  if (!items.length)
+    return empty(
+      "Yuklar topilmadi",
+      state.query || state.filter !== "all"
+        ? "Qidiruv yoki filtrni o‘zgartiring."
+        : "Birinchi yukni qo‘shing.",
+    );
+  return (
+    '<div class="table-scroll"><table><thead><tr><th>Yuk / raqam</th><th>Yo‘nalish</th><th>Og‘irligi</th><th>Holat</th><th><span class="sr">Batafsil</span></th></tr></thead><tbody>' +
+    items
+      .map(
+        (t) =>
+          '<tr><td><button class="cargo-link" data-detail="shipments:' +
+          t.id +
+          '"><span class="cargo-ico">' +
+          icon("Box", 19) +
+          "</span><span><b>" +
+          esc(t.cargo) +
+          "</b><small>" +
+          code(t.id) +
+          "</small></span></button></td><td>" +
+          esc(t.origin) +
+          ' <span class="inline-arrow">→</span> ' +
+          esc(t.destination) +
+          "</td><td>" +
+          tons(t.weight) +
+          "</td><td>" +
+          badge(t.status) +
+          '</td><td><button class="row-more" aria-label="' +
+          code(t.id) +
+          ' tafsilotlari" data-detail="shipments:' +
+          t.id +
+          '">' +
+          icon("ChevronRight", 16) +
+          "</button></td></tr>",
+      )
+      .join("") +
+    "</tbody></table></div>"
+  );
+}
+function transportCards(items) {
+  if (!items.length)
+    return empty(
+      "Transport topilmadi",
+      "Filtrni o‘zgartiring yoki yangi transport qo‘shing.",
+    );
+  return (
+    '<div class="fleet-grid">' +
+    items
+      .map(
+        (v) =>
+          '<button class="vehicle" data-detail="vehicles:' +
+          v.id +
+          '"><span class="vehicle-top"><span class="icon-tile mint">' +
+          icon("Truck") +
+          '</span><span class="badge ' +
+          (v.busy ? "transit" : "delivered") +
+          '"><i></i>' +
+          (v.busy ? "Reysda" : "Bo‘sh") +
+          "</span></span><b>" +
+          esc(v.model) +
+          '</b><span class="plate">' +
+          esc(v.plate) +
+          '</span><span class="vehicle-meta">' +
+          icon("UserRound", 16) +
+          esc(v.driver) +
+          '</span><span class="vehicle-meta">' +
+          icon("Weight", 16) +
+          tons(v.capacity) +
+          "</span></button>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function filtered() {
+  const raw = state.query.trim().toLocaleLowerCase(),
+    list = fleet ? state.vehicles : state.trips;
+  return list.filter((r) => {
+    const status = fleet ? (r.busy ? "busy" : "free") : r.status;
+    const searchable = fleet
+      ? [r.model, r.driver, r.plate]
+      : [r.cargo, r.origin, r.destination, r.driver, r.plate, code(r.id)];
+    return (
+      (state.filter === "all" || status === state.filter) &&
+      searchable.join(" ").toLocaleLowerCase().includes(raw)
+    );
+  });
+}
+function filterPanel() {
+  const options = fleet ? { free: "Bo‘sh", busy: "Reysda" } : statuses;
+  return (
+    '<section class="panel directory"><div class="tools"><label class="search">' +
+    icon("Search", 17) +
+    '<input aria-label="Qidirish" placeholder="' +
+    (fleet ? "Transport yoki haydovchi" : "Yuk yoki yo‘nalish") +
+    ' bo‘yicha qidirish" value="' +
+    esc(state.query) +
+    '"></label><label class="filter">' +
+    icon("SlidersHorizontal", 16) +
+    '<select aria-label="Holat bo‘yicha filtr" id="filter"><option value="all">Barcha holatlar</option>' +
+    Object.entries(options)
+      .map(
+        ([v, label]) =>
+          '<option value="' +
+          v +
+          '" ' +
+          (state.filter === v ? "selected" : "") +
+          ">" +
+          label +
+          "</option>",
+      )
+      .join("") +
+    '</select></label></div><div id="results">' +
+    (fleet ? transportCards(filtered()) : rows(filtered())) +
+    "</div></section>"
+  );
+}
+function render() {
+  if (dashboard)
+    content.innerHTML =
+      stats() +
+      mapPanel() +
+      '<section class="panel"><div class="panel-title"><h2>' +
+      icon("Package", 19) +
+      ' So‘nggi yuklar</h2><a class="text-link" href="/yuklar">Barchasini ko‘rish</a></div>' +
+      rows(state.trips.slice(0, 5)) +
+      "</section>";
+  else content.innerHTML = mapPage ? mapPanel() : filterPanel();
+}
+function open(kind, id, mode) {
+  const record = (kind === "vehicles" ? state.vehicles : state.trips).find(
+    (r) => r.id === id,
+  );
+  const ctx = {
+    kind,
+    record,
+    state,
+    notify,
+    refresh,
+    edit: () => open(kind, id, "edit"),
+  };
+  if (mode === "detail") openDetails(ctx);
+  else openForm(ctx);
+}
+app.addEventListener("click", (e) => {
+  const btn = e.target.closest("button,[data-action]");
+  if (!btn) return;
+  if (btn.dataset.detail) {
+    const [kind, id] = btn.dataset.detail.split(":");
+    open(kind, +id, "detail");
+    return;
+  }
+  if (btn.dataset.trip) {
+    state.selected = Number(btn.dataset.trip);
+    render();
+    document
+      .querySelector('[data-trip="' + state.selected + '"]')
+      ?.focus({ preventScroll: true });
+    return;
+  }
+  switch (btn.dataset.action) {
+    case "menu":
+      app.classList.toggle("nav-open");
+      break;
+    case "retry":
+      refresh();
+      break;
+    case "new":
+      open(fleet ? "vehicles" : "shipments", null, "edit");
+      break;
+    case "zoom-in":
+      state.zoom = Math.min(2, state.zoom + 0.25);
+      render();
+      break;
+    case "zoom-out":
+      state.zoom = Math.max(1, state.zoom - 0.25);
+      render();
+      break;
+  }
+});
+app.addEventListener("input", (e) => {
+  if (e.target.closest(".search")) state.query = e.target.value;
+  else if (e.target.id === "filter") state.filter = e.target.value;
+  else return;
+  document.querySelector("#results").innerHTML = fleet
+    ? transportCards(filtered())
+    : rows(filtered());
+});
+refresh();
