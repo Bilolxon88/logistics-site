@@ -157,13 +157,13 @@ function arc(trip) {
 }
 export function routeMap(trips, selected, zoom = 1) {
   contourArt ??= terrain();
-  const focus = trips.find((t) => t.id === selected);
-  const focusCity = focus ? places[focus.origin] : [370, 155];
+  const paths = trips.filter((t) => places[t.origin] && places[t.destination]);
+  const focus = paths.find((t) => t.id === selected);
+  const center = focus ? routeCenter(focus) : [370, 155];
   const width = 740 / zoom,
     height = 318 / zoom;
-  const x = Math.max(0, Math.min(740 - width, focusCity[0] - width / 2)),
-    y = Math.max(0, Math.min(318 - height, focusCity[1] - height / 2));
-  const paths = trips.filter((t) => places[t.origin] && places[t.destination]);
+  const x = Math.max(0, Math.min(740 - width, center[0] - width / 2)),
+    y = Math.max(0, Math.min(318 - height, center[1] - height / 2));
   const points = new Set(paths.flatMap((t) => [t.origin, t.destination]));
   return (
     '<svg class="route-art" viewBox="' +
@@ -184,11 +184,13 @@ export function routeMap(trips, selected, zoom = 1) {
           '<path d="' +
           arc(t) +
           '" fill="none" stroke="' +
-          (t.id === selected ? "#d1fa73" : "#70cda8") +
+          (t.id === selected ? "#ffd176" : "#70cda8") +
           '" stroke-width="' +
           (t.id === selected ? 4 : 2.8) +
           '" stroke-linecap="round" ' +
-          (t.id === selected ? "" : 'stroke-dasharray="6 4"') +
+          (t.id === selected
+            ? 'class="picked-route" pathLength="1"'
+            : 'stroke-dasharray="6 4"') +
           "/>",
       )
       .join("") +
@@ -216,16 +218,18 @@ export function routeMap(trips, selected, zoom = 1) {
     "</svg>"
   );
 }
-function truckMarker(t) {
+function routeCenter(t) {
   const [x, y] = places[t.origin],
     [u, v] = places[t.destination];
-  const midX = (x + u) / 2,
-    midY = (y + v) / 2 - 2;
+  return [x + (u - x) * 0.489, (y + v) / 2 - 1.875];
+}
+function truckMarker(t) {
+  const [midX, midY] = routeCenter(t);
   return (
     '<g transform="translate(' +
     midX +
     " " +
     midY +
-    ')"><circle r="21" fill="#caff70" opacity=".13"/><rect x="-14" y="-14" width="28" height="28" rx="8" fill="#d1f58a"/><svg x="-9" y="-9" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#163c30" stroke-width="2"><use href="/icons.svg#Truck"/></svg></g>'
+    ')"><circle r="23" fill="#ffd176" opacity=".17"/><rect x="-14" y="-14" width="28" height="28" rx="8" fill="#ffd176"/><svg x="-9" y="-9" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#402f13" stroke-width="2"><use href="/icons.svg#Truck"/></svg></g>'
   );
 }

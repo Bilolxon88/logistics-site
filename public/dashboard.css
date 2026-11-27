@@ -215,7 +215,6 @@ footer span {
   gap: 16px;
   margin-bottom: 24px;
 }
-.eyebrow,
 .maplabel {
   font-size: 10px;
   font-weight: 750;
@@ -223,15 +222,6 @@ footer span {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.eyebrow {
-  color: #507556;
-  margin: 0 0 8px;
-}
-.short-line {
-  width: 20px;
-  height: 2px;
-  background: #72a45a;
 }
 .heading h1 {
   font-size: clamp(30px, 3vw, 43px);
@@ -377,7 +367,6 @@ h2 {
 h2 svg {
   color: #52705c;
 }
-.subtle-tag,
 .count {
   font-size: 12px;
   color: #506653;
@@ -403,9 +392,65 @@ h2 svg {
   flex-grow: 1;
   display: grid;
   align-items: center;
-  background: #14352e;
+  background-color: #112b29;
+  background-image:
+    radial-gradient(ellipse at 55% 32%, #30534b 0, transparent 70%),
+    repeating-linear-gradient(90deg, #b1dace12 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, #b1dace12 0 1px, transparent 1px 32px);
   overflow: hidden;
   min-height: 238px;
+}
+.map-surface {
+  position: absolute;
+  inset: 0;
+  background: #173930;
+  transition:
+    transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 420ms,
+    border-radius 420ms;
+  overflow: hidden;
+}
+.relief .map-surface {
+  inset: 12% 5%;
+  border-radius: 12px;
+  border: 1px solid #6d9986;
+  transform: perspective(850px) rotateX(29deg) rotateZ(-5deg);
+  box-shadow:
+    0 4px #315f54,
+    0 9px #234e46,
+    0 14px #193c36,
+    0 28px 30px #051717ac;
+}
+.map-mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  color: var(--dark);
+  background: var(--surface, white);
+  font-size: 13px;
+  font-weight: 700;
+}
+.map-mode[aria-pressed="true"] {
+  color: #342713;
+  background: #ffd176;
+  border-color: #d8a64c;
+}
+.picked-route {
+  filter: drop-shadow(0 1px 3px #ffd17680);
+  stroke-dasharray: 1;
+  animation: trace-route 510ms ease-out both;
+}
+@keyframes trace-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 .route-art {
   display: block;
@@ -426,7 +471,6 @@ h2 svg {
   padding: 6px 8px;
   border-radius: 5px;
 }
-.maplabel i,
 .map-legend i,
 .badge i {
   display: inline-block;
@@ -452,6 +496,7 @@ h2 svg {
   width: 15px;
   height: 2px;
   border-radius: 2px;
+  background: #ffd176;
 }
 .map-controls {
   position: absolute;
@@ -490,14 +535,13 @@ h2 svg {
 .map-foot span {
   color: #829282;
 }
-.map-foot b {
+.map-route-code {
   margin-left: auto;
   font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.7px;
 }
 .active-list {
-  height: 281px;
   overflow: auto;
   padding: 2px 14px;
 }
@@ -657,9 +701,6 @@ tr:last-child td {
 }
 .large .mapbox {
   min-height: 420px;
-}
-.large .active-list {
-  height: 456px;
 }
 footer {
   margin-top: 22px;
@@ -887,9 +928,6 @@ dd {
   .mapbox {
     min-height: 300px;
   }
-  .active-list {
-    height: 343px;
-  }
   .trip {
     padding: 15px 10px;
   }
@@ -1042,11 +1080,6 @@ dd {
   .mapbox {
     min-height: 210px;
   }
-  .active-list,
-  .large .active-list {
-    height: auto;
-    max-height: 300px;
-  }
   .active-list {
     padding: 4px 12px;
   }
@@ -1134,9 +1167,6 @@ dd {
   .metric-top > span:first-child {
     font-size: 14px;
   }
-  .heading .eyebrow {
-    font-size: 9px;
-  }
   .table-scroll tr:last-child {
     border: 0;
   }
@@ -1178,15 +1208,60 @@ dd {
   border-color: #79a98a;
   background: var(--surface-raised, #f4f9f1);
 }
-.map-details {
-  margin-left: auto;
-  padding: 4px;
-}
 .dispatch-map .mapbox {
   min-height: clamp(286px, 25vw, 390px);
 }
-.dispatch-map .active-list {
-  height: calc(clamp(286px, 25vw, 390px) + 41px);
+.map-layout .active-panel {
+  display: flex;
+  flex-direction: column;
+}
+.map-layout .active-panel .panel-title {
+  flex-shrink: 0;
+}
+.map-layout .active-list {
+  flex: 1 1 auto;
+  height: 0;
+  min-height: 112px;
+}
+.map-layout .trip {
+  padding-block: 8px;
+}
+.trip-inspector {
+  padding: 14px 17px;
+  background: var(--surface-raised, #eff5ef);
+  border-top: 1px solid var(--line);
+}
+.inspector-heading,
+.inspector-load {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.inspector-heading > span:first-child {
+  font:
+    600 12px ui-monospace,
+    monospace;
+}
+.trip-inspector h3 {
+  margin: 6px 0 9px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.trip-inspector meter {
+  display: block;
+  width: 100%;
+  margin: 3px 0 6px;
+  accent-color: #599c63;
+}
+.trip-inspector button {
+  padding: 6px 0;
+}
+.heading .primary:active,
+.map-mode:active {
+  transform: translateY(1px);
 }
 .quick-complete {
   margin-top: 13px;
@@ -1307,8 +1382,7 @@ dd {
   border-color: var(--line);
 }
 [data-theme="dark"] :is(.btn, .square, .trip, .vehicle):hover,
-[data-theme="dark"]
-  :is(.trip.chosen, .cargo-ico, .subtle-tag, .count, .suggestion, th) {
+[data-theme="dark"] :is(.trip.chosen, .cargo-ico, .count, .suggestion, th) {
   background: var(--surface-raised);
   border-color: var(--line);
 }
@@ -1326,7 +1400,7 @@ dd {
     footer,
     dt,
     th,
-    .map-foot b,
+    .map-route-code,
     .table-scroll td:nth-child(2)
   ) {
   color: var(--muted);
@@ -1334,9 +1408,7 @@ dd {
 [data-theme="dark"]
   :is(
     .text-link,
-    .eyebrow,
     .suggestion,
-    .subtle-tag,
     .count,
     h2 svg,
     .cargo-ico,
@@ -1410,7 +1482,7 @@ dd {
   .dispatch-map .mapbox {
     min-height: 230px;
   }
-  .dispatch-map .active-list {
+  .map-layout .active-list {
     height: auto;
     max-height: 290px;
   }
@@ -1419,6 +1491,17 @@ dd {
   .theme-button,
   .mobileMenu {
     min-height: 44px;
+  }
+  .relief .map-surface {
+    inset: 10% 3%;
+    transform: perspective(550px) rotateX(19deg) rotateZ(-4deg);
+  }
+  .map-controls button {
+    width: 38px;
+    height: 38px;
+  }
+  .map-mode {
+    min-height: 40px;
   }
   .mobileMenu {
     width: 44px;
@@ -1436,5 +1519,13 @@ dd {
   .chart,
   .queue-card {
     padding: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-surface {
+    transition: none;
+  }
+  .picked-route {
+    animation: none;
   }
 }

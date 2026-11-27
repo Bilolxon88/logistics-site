@@ -22,7 +22,7 @@ Brauzerda [dispetcher panelini oching](http://127.0.0.1:4178). Birinchi so‘rov
 
 1. **Yuklar → Yangi yuk** orqali Toshkentdan Samarqandga 9 000 kg yuk kiriting.
 2. Mos transport tavsiyasini ko‘ring va **Tanlash** tugmasini bosing. Holatni **Yo‘lda** qilib saqlang.
-3. **Reyslar xaritasi**da yangi reysni tanlang. Xarita shaharlarga bog‘langan sxematik yo‘nalishni ko‘rsatadi. Transport belgisi tanlangan reysni anglatadi.
+3. **Reyslar xaritasi**da yangi reysni tanlang. **3D** tugmasi qiya va tekis ko‘rinishlar o‘rtasida almashtiradi. O‘ng panelda tanlangan reysning yuk nomi va transport sig‘imi bandligini ko‘ring. Transport belgisi reys yo‘nalishini ko‘rsatadi, xarita sxematik.
 4. **Avtopark**da mashina reysda ekanini tekshiring. Yuk tafsilotidan **Tahrirlash → Yetkazildi** qilib saqlang. Mashina bo‘shaydi.
 5. Yuk nomi yoki raqami bo‘yicha qidiring, holat bo‘yicha filtrlang. Tafsilot oynasidan yozuvni tahrirlash va o‘chirish mumkin.
 6. **Tahlil** sahifasida faol avtopark sig‘imi, yetkazmalar va yo‘nalish yuklamasini ko‘ring. **CSV yuklash** tugmasi yuk yozuvlarini eksport qiladi. Yuqori paneldagi rejim tugmasi tanlovni brauzerda saqlaydi.

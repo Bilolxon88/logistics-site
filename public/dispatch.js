@@ -24,6 +24,7 @@ const state = {
   vehicles: [],
   selected: null,
   zoom: 1,
+  relief: true,
   query: "",
   filter: Object.hasOwn(filters, initialStatus) ? initialStatus : "all",
 };
@@ -236,6 +237,17 @@ function operations() {
     <small class="chart-caption">Yo‘lda ${tons(activeWeight)} yuk</small></div></section>
   </div>`;
 }
+function tripInspector(trip) {
+  if (!trip) return "";
+  const vehicle = state.vehicles.find((item) => item.id === trip.vehicle_id);
+  const load = vehicle ? Math.round((trip.weight / vehicle.capacity) * 100) : 0;
+  return `<div class="trip-inspector">
+    <div class="inspector-heading"><span>${code(trip.id)}</span>${badge(trip.status)}</div>
+    <h3>${esc(trip.cargo)}</h3>
+    ${vehicle ? `<div class="inspector-load"><span>Sig‘im bandligi</span><strong>${load}%</strong></div><meter min="0" max="100" value="${load}" aria-label="Sig‘im bandligi"></meter>` : ""}
+    <button class="text-link" data-detail="shipments:${trip.id}">Reys tafsilotlari</button>
+  </div>`;
+}
 function mapPanel() {
   const trips = active(),
     focus = trips.find((t) => state.selected === t.id);
@@ -244,11 +256,15 @@ function mapPanel() {
     (mapPage ? "large" : "dispatch-map") +
     '"><section class="panel map-panel"><div class="panel-title"><h2>' +
     icon("Map", 18) +
-    ' Reyslar xaritasi</h2><span class="subtle-tag">' +
-    icon("Layers", 14) +
-    ' Sxema</span></div><div class="mapbox">' +
+    ' Reyslar xaritasi</h2><button class="map-mode" type="button" data-action="map-mode" aria-label="Xaritani qiya ko‘rinishda ko‘rsatish" aria-pressed="' +
+    state.relief +
+    '">' +
+    icon("Layers", 16) +
+    ' 3D</button></div><div class="mapbox' +
+    (state.relief ? " relief" : "") +
+    '"><div class="map-surface">' +
     routeMap(trips, state.selected, state.zoom) +
-    '<span class="maplabel"><i></i> O‘ZBEKISTON</span><div class="map-controls"><button data-action="zoom-in" aria-label="Xaritani yaqinlashtirish" ' +
+    '</div><span class="maplabel">O‘ZBEKISTON · REYSLAR SXEMASI</span><div class="map-controls"><button data-action="zoom-in" aria-label="Xaritani yaqinlashtirish" ' +
     (state.zoom >= 2 ? "disabled" : "") +
     ">" +
     icon("Plus", 17) +
@@ -256,18 +272,16 @@ function mapPanel() {
     (state.zoom <= 1 ? "disabled" : "") +
     ">" +
     icon("Minus", 17) +
-    '</button></div><div class="map-legend"><i></i> Faol yo‘nalish</div></div><div class="map-foot">' +
+    '</button></div><div class="map-legend"><i></i> Tanlangan reys</div></div><div class="map-foot">' +
     icon("CircleDot", 15) +
     " " +
     (focus
       ? esc(focus.origin) +
         " <span>—</span> " +
         esc(focus.destination) +
-        '<button class="text-link map-details" data-detail="shipments:' +
-        focus.id +
-        '">' +
+        '<strong class="map-route-code">' +
         code(focus.id) +
-        " · Tafsilotlar</button>"
+        "</strong>"
       : "Faol reys mavjud emas") +
     '</div></section><section class="panel active-panel"><div class="panel-title"><h2>' +
     icon("Activity", 19) +
@@ -307,7 +321,9 @@ function mapPanel() {
           "Faol reys yo‘q",
           "Yukni yo‘lga chiqarsangiz, shu yerda ko‘rinadi.",
         )) +
-    "</div></section></div>"
+    "</div>" +
+    tripInspector(focus) +
+    "</section></div>"
   );
 }
 function rows(items) {
@@ -509,16 +525,30 @@ app.addEventListener("click", (e) => {
     case "new":
       open(fleet ? "vehicles" : "shipments", null, "edit");
       break;
+    case "map-mode":
+      state.relief = !state.relief;
+      btn.setAttribute("aria-pressed", String(state.relief));
+      document
+        .querySelector(".mapbox")
+        .classList.toggle("relief", state.relief);
+      break;
     case "zoom-in":
       state.zoom = Math.min(2, state.zoom + 0.25);
-      render();
+      updateMapZoom("zoom-in", "zoom-out");
       break;
     case "zoom-out":
       state.zoom = Math.max(1, state.zoom - 0.25);
-      render();
+      updateMapZoom("zoom-out", "zoom-in");
       break;
   }
 });
+function updateMapZoom(action, fallback) {
+  render();
+  (
+    document.querySelector(`[data-action="${action}"]:enabled`) ??
+    document.querySelector(`[data-action="${fallback}"]`)
+  )?.focus({ preventScroll: true });
+}
 app.addEventListener("input", (e) => {
   if (e.target.closest(".search")) state.query = e.target.value;
   else if (e.target.id === "filter") state.filter = e.target.value;
