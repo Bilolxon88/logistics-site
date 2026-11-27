@@ -6,6 +6,8 @@
 
 **Yechim.** Dispetcher yukning yo‘nalishi va og‘irligini kiritadi. Ilova bo‘sh mashinalardan sig‘imi yetadiganlarini saralaydi, eng kichik yetarli sig‘imni tavsiya qiladi va bandlik foizini ko‘rsatadi. Dispetcher reysni yo‘lga chiqaradi. Yuk yetkazilganda mashina yana bo‘sh transport ro‘yxatiga qaytadi.
 
+[Ochiq demo](https://yukyon-dispetcher.loftyhoneydew8.chatgpt.site) · [GitHub repozitoriy](https://github.com/Bilolxon88/hackathon2)
+
 ## Ishga tushirish
 
 Node.js 22.16 yoki undan yangi versiya kerak. Lokal rejim Node.js tarkibidagi SQLite va HTTP serverdan foydalanadi. Paket o‘rnatish shart emas.

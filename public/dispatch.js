@@ -38,12 +38,11 @@ const badge = (status) =>
   '"><i></i>' +
   esc(statuses[status] ?? status) +
   "</span>";
-const date = new Intl.DateTimeFormat("uz-Latn-UZ", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "Asia/Tashkent",
-}).format(new Date());
+const [year, month, day] = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Tashkent", year: "numeric", month: "2-digit", day: "2-digit",
+}).format(new Date()).split("-");
+const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+const date = Number(day) + "-" + months[Number(month) - 1] + " " + year;
 app.innerHTML =
   '<div class="scrim" data-action="menu"></div><aside><a class="brand" href="/"><img src="/favicon.svg" width="38" height="38" alt=""><span>Logistics<em>&amp; Mobility</em></span></a><div class="navlabel">ISH MAYDONI</div><nav>' +
   pages
@@ -63,7 +62,7 @@ app.innerHTML =
   '</nav><div class="aside-bottom"><div class="workspace-icon">' +
   icon("Warehouse", 21) +
   '</div><div><b>Demo markazi</b><small>Dispetcher ish joyi</small></div></div></aside><main><header class="top"><div class="crumb">' +
-  actionBtn("", "menu", "Menu", "square mobileMenu") +
+  '<button class="square mobileMenu" data-action="menu" aria-label="Menyuni ochish" aria-expanded="false">' + icon("Menu", 17) + "</button>" +
   '<span class="workspace">' +
   icon("PanelLeft", 17) +
   ' Ish maydoni</span><span class="slash">/</span><b>' +
@@ -399,7 +398,7 @@ app.addEventListener("click", (e) => {
   }
   switch (btn.dataset.action) {
     case "menu":
-      app.classList.toggle("nav-open");
+      document.querySelector(".mobileMenu").setAttribute("aria-expanded", String(app.classList.toggle("nav-open")));
       break;
     case "retry":
       refresh();

@@ -26,6 +26,11 @@ const tripView =
   "SELECT s.*, v.model, v.plate, v.driver FROM shipments s LEFT JOIN vehicles v ON v.id=s.vehicle_id";
 const prepare = (db, query, params) =>
   params.length ? db.prepare(query).bind(...params) : db.prepare(query);
+const labels = {
+  weight: "Yuk og‘irligi", capacity: "Transport sig‘imi", vehicle_id: "Transport raqami",
+  cargo: "Yuk nomi", origin: "Jo‘natish shahri", destination: "Manzil shahri",
+  model: "Transport modeli", driver: "Haydovchi", plate: "Davlat raqami", status: "Holat"
+};
 
 function validate(body, vehicle) {
   if (!body || typeof body !== "object" || Array.isArray(body))
@@ -37,7 +42,7 @@ function validate(body, vehicle) {
   const number = (key) => {
     const value = body[key];
     if (!Number.isSafeInteger(value) || value < 1 || value > 1000000)
-      fail(422, key + " musbat butun son bo‘lishi kerak (1–1 000 000).");
+      fail(422, labels[key] + " musbat butun son bo‘lishi kerak (1–1 000 000).");
     return value;
   };
   for (const key of fields) {
@@ -50,7 +55,7 @@ function validate(body, vehicle) {
         !body[key].trim() ||
         body[key].trim().length > 100
       )
-        fail(422, key + " maydoniga 1–100 ta belgi kiriting.");
+        fail(422, labels[key] + " maydoniga 1–100 ta belgi kiriting.");
       clean[key] = body[key].trim();
     }
   }

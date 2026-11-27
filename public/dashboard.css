@@ -967,10 +967,12 @@ dd {
 }
 @media (max-width: 760px) {
   aside {
+    visibility: hidden;
     transform: translateX(-102%);
     width: 216px;
   }
   .nav-open aside {
+    visibility: visible;
     transform: none;
   }
   .nav-open .scrim {
