@@ -54,7 +54,7 @@ export function localDatabase(file) {
 export function serve(db) {
   const assets = Object.fromEntries(
     readdirSync(resolve(root, "public"))
-      .filter((n) => /\.(svg|js|css)$/.test(n))
+      .filter((n) => /\.(svg|js|css|webp)$/.test(n))
       .map((n) => ["/" + n, n]),
   );
   const html =
@@ -90,7 +90,9 @@ export function serve(db) {
           ? "text/javascript"
           : asset.endsWith(".css")
             ? "text/css"
-            : "image/svg+xml";
+            : asset.endsWith(".webp")
+              ? "image/webp"
+              : "image/svg+xml";
         res.writeHead(200, { "Content-Type": type + "; charset=utf-8" });
         res.end(readFileSync(resolve(root, "public", asset)));
         return;

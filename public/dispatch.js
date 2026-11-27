@@ -73,67 +73,57 @@ const months = [
 ];
 const date = Number(day) + "-" + months[Number(month) - 1] + " " + year;
 function homePage() {
-  const links = [
-    [
-      "/yuklar",
-      "Package",
-      "Yuklar",
-      "Buyurtmani kiriting, mos mashinani tanlang.",
-    ],
-    [
-      "/xarita",
-      "Map",
-      "Reyslar xaritasi",
-      "Faol yo‘nalishlarni 3D sxemada ko‘ring.",
-    ],
-    [
-      "/tahlil",
-      "Activity",
-      "Tahlil",
-      "Yetkazmalar va avtopark yuklamasini baholang.",
-    ],
-    [
-      "/avtopark",
-      "Truck",
-      "Avtopark",
-      "Bo‘sh transport va uning yuk sig‘imini ko‘ring.",
-    ],
-  ];
   return `<header class="home-head">
-    <a class="home-brand" href="/"><img src="/favicon.svg" alt="" width="38" height="38"><strong>Logistics &amp; Mobility</strong></a>
-    <nav class="home-nav" aria-label="Asosiy sahifalar"><a href="/panel">Dispetcher paneli</a><a href="/avtopark">Avtopark</a></nav>
+    <a class="home-brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34"><strong>Logistics &amp; Mobility</strong></a>
+    <nav class="home-nav" aria-label="Sahifalar"><a href="/yuklar">Yuklar</a><a href="/avtopark">Avtopark</a><a href="/tahlil">Tahlil</a></nav>
     <div id="theme-control">${themeButton(icon)}</div>
   </header>
   <main class="home-main">
     <section class="home-hero">
       <div class="home-intro">
-        <h1>Yukdan<br><em>reysgacha.</em></h1>
-        <p>Shaharlararo yuklarni rejalang, sig‘imi mos transportni toping va yetkazishni bitta paneldan boshqaring.</p>
-        <a class="btn home-cta" href="/panel">${icon("LayoutDashboard", 17)} Dispetcher panelini ochish</a>
+        <h1>Har bir yukning<br><em>o‘z yo‘li bor.</em></h1>
+        <p>Shaharlararo yuk uchun mos mashinani tanlang. Reysni yo‘lga chiqarishdan yetkazishgacha bitta panelda boshqaring.</p>
+        <a class="btn home-cta" href="/panel">Dispetcher panelini ochish ${icon("ArrowUpRight", 18)}</a>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="parcel parcel-small"><i></i><i></i><i></i></div>
-        <div class="parcel parcel-main"><i></i><i></i><i>${icon("Package", 39)}</i></div>
-        <div class="parcel parcel-tall"><i></i><i></i><i></i></div>
-        <div class="hero-route"><span>Toshkent</span><i></i><span>Samarqand</span></div>
-      </div>
+      <section class="home-trips" aria-label="Faol reyslar">
+        <div class="home-trips-head"><h2>Faol reyslar</h2><a href="/xarita">Xaritani ochish ${icon("ArrowUpRight", 15)}</a></div>
+        <div id="home-trip-preview" aria-busy="true"><p role="status">Reyslar yuklanmoqda…</p></div>
+      </section>
     </section>
-    <section class="home-links" aria-label="Loyiha imkoniyatlari">
-      ${links
-        .map(
-          ([
-            href,
-            symbol,
-            title,
-            detail,
-          ]) => `<a href="${href}" class="home-card">
-        <span class="home-icon">${icon(symbol, 23)}</span><h2>${title}</h2><p>${detail}</p>
-      </a>`,
-        )
-        .join("")}
-    </section>
+    <nav class="home-directory" aria-label="Ish maydoni">
+      <a href="/yuklar">${icon("Package", 21)} Yuklar ${icon("ArrowUpRight", 16)}</a>
+      <a href="/avtopark">${icon("Truck", 21)} Avtopark ${icon("ArrowUpRight", 16)}</a>
+      <a href="/tahlil">${icon("Activity", 21)} Tahlil ${icon("ArrowUpRight", 16)}</a>
+    </nav>
   </main>`;
 }
+
+async function loadHomeTrips() {
+  const preview = document.querySelector("#home-trip-preview");
+  try {
+    const trips = (await api("shipments?status=transit")).slice(0, 5);
+    if (!trips.length) {
+      preview.innerHTML = '<p role="status">Hozir faol reys yo‘q.</p>';
+      return;
+    }
+    preview.innerHTML = `<label class="sr" for="home-trip">Reysni tanlang</label>
+      <select id="home-trip">${trips.map((t) => `<option value="${t.id}">${esc(t.origin)} → ${esc(t.destination)}</option>`).join("")}</select>
+      <div id="home-trip-data"></div>`;
+    const select = preview.querySelector("select");
+    const update = () => {
+      const trip = trips.find((t) => t.id === Number(select.value));
+      const data = preview.querySelector("#home-trip-data");
+      data.innerHTML = `<p>${esc(trip.cargo)}</p><div><span>${code(trip.id)} · ${tons(trip.weight)}</span><span class="home-status">Yo‘lda</span></div>`;
+    };
+    select.addEventListener("change", update);
+    update();
+  } catch {
+    preview.innerHTML = '<p role="status">Reyslarni hozir yuklab bo‘lmadi.</p>';
+  } finally {
+    preview.setAttribute("aria-busy", "false");
+  }
+}
+
 app.innerHTML = atHome
   ? homePage()
   : '<div class="scrim" data-action="menu"></div><aside><a class="brand" href="/"><img src="/favicon.svg" width="38" height="38" alt=""><span>Logistics<em>&amp; Mobility</em></span></a><div class="navlabel">ISH MAYDONI</div><nav><a href="/">' +
@@ -516,14 +506,14 @@ function filterPanel() {
 function render() {
   if (dashboard)
     content.innerHTML =
-      mapPanel() +
-      stats() +
       operations() +
+      mapPanel() +
       '<section class="panel"><div class="panel-title"><h2>' +
       icon("Package", 19) +
       ' So‘nggi yuklar</h2><a class="text-link" href="/yuklar">Barchasini ko‘rish</a></div>' +
       rows(state.trips.slice(0, 5)) +
-      "</section>";
+      "</section>" +
+      stats();
   else
     content.innerHTML = analytics
       ? renderAnalytics(state.trips, state.vehicles)
@@ -629,4 +619,5 @@ app.addEventListener("input", (e) => {
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   document.querySelector("#theme-control").innerHTML = themeButton(icon);
 });
-if (!atHome) refresh();
+if (atHome) loadHomeTrips();
+else refresh();
