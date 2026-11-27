@@ -16,7 +16,7 @@ Node.js 22.16 yoki undan yangi versiya kerak. Lokal rejim Node.js tarkibidagi SQ
 npm start
 ```
 
-Brauzerda [dispetcher panelini oching](http://127.0.0.1:4178). Birinchi so‘rovda 6 ta namunaviy mashina va 12 ta yuk yozuvi yaratiladi. Keyingi ishga tushirishda o‘zgarishlar saqlanadi. Lokal sozlamalarni o‘zgartirish uchun `.env.example` faylini `.env` nomi bilan nusxalang. `PORT` portni, `DATABASE_PATH` SQLite fayli manzilini belgilaydi. Git lokal baza va `.env` faylini e’tiborsiz qoldiradi.
+Brauzerda [bosh sahifani](http://127.0.0.1:4178) yoki [dispetcher panelini](http://127.0.0.1:4178/panel) oching. Birinchi API so‘rovida 6 ta namunaviy mashina va 12 ta yuk yozuvi yaratiladi. Keyingi ishga tushirishda o‘zgarishlar saqlanadi. Lokal sozlamalarni o‘zgartirish uchun `.env.example` faylini `.env` nomi bilan nusxalang. `PORT` portni, `DATABASE_PATH` SQLite fayli manzilini belgilaydi. Git lokal baza va `.env` faylini e’tiborsiz qoldiradi.
 
 ## Demo ssenariysi
 
@@ -78,7 +78,7 @@ Xato namunasi — `409 Conflict` va `{"error":"Bu transport boshqa faol reysda."
 
 ## Texnologiyalar va tekshiruv
 
-Frontend o‘zbekcha JavaScript modullari, CSS va interaktiv SVG xaritadan iborat. Beshta sahifada bitta REST backend ishlaydi. Lokal rejimda Node.js va SQLite, hostingda Vinext, Cloudflare Worker va D1 ishlatiladi. Drizzle sxemasi va SQL migratsiyasi repoda saqlanadi. Namunaviy yozuvlar ochiq demo uchun mo‘ljallangan.
+Frontend o‘zbekcha JavaScript modullari, CSS va interaktiv SVG xaritadan iborat. Loyiha oltita sahifa va bitta REST backenddan iborat. Lokal rejimda Node.js va SQLite, hostingda Vinext, Cloudflare Worker va D1 ishlatiladi. Drizzle sxemasi va SQL migratsiyasi repoda saqlanadi. Namunaviy yozuvlar ochiq demo uchun mo‘ljallangan.
 
 ```bash
 npm test

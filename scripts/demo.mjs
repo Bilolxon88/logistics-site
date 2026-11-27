@@ -96,7 +96,7 @@ export function serve(db) {
         return;
       }
       if (
-        !["/", "/yuklar", "/avtopark", "/xarita", "/tahlil"].includes(
+        !["/", "/panel", "/yuklar", "/avtopark", "/xarita", "/tahlil"].includes(
           url.pathname,
         )
       ) {

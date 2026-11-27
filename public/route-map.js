@@ -168,7 +168,7 @@ export function routeMap(trips, selected, zoom = 1) {
   return (
     '<svg class="route-art" viewBox="' +
     [x, y, width, height].join(" ") +
-    '" role="img" aria-label="O‘zbekiston shaharlari orasidagi reyslar sxemasi" preserveAspectRatio="xMidYMid meet"><defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#6a9c8d" stroke-width=".5" opacity=".22"/></pattern><radialGradient id="land"><stop stop-color="#1e4b40"/><stop offset="1" stop-color="#122f2c"/></radialGradient></defs><rect width="740" height="318" fill="url(#land)"/><rect width="740" height="318" fill="url(#grid)"/><g stroke="#83b398" opacity=".21" fill="none" stroke-width=".7">' +
+    '" role="img" aria-label="O‘zbekiston shaharlari orasidagi reyslar sxemasi" preserveAspectRatio="xMidYMid meet"><defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#6a9c8d" stroke-width=".5" opacity=".22"/></pattern><radialGradient id="land"><stop stop-color="#293e73"/><stop offset="1" stop-color="#192742"/></radialGradient></defs><rect width="740" height="318" fill="url(#land)"/><rect width="740" height="318" fill="url(#grid)"/><g stroke="#9caff1" opacity=".21" fill="none" stroke-width=".7">' +
     contourArt +
     '</g><g fill="none" stroke-linejoin="round" stroke="#8bad9e" opacity=".35" stroke-width="1.3">' +
     roads
@@ -184,7 +184,7 @@ export function routeMap(trips, selected, zoom = 1) {
           '<path d="' +
           arc(t) +
           '" fill="none" stroke="' +
-          (t.id === selected ? "#d5ecaa" : "#9cc3e4") +
+          (t.id === selected ? "#ffbf9e" : "#9cc3e4") +
           '" stroke-width="' +
           (t.id === selected ? 4 : 2.8) +
           '" stroke-linecap="round" ' +
@@ -209,7 +209,7 @@ export function routeMap(trips, selected, zoom = 1) {
           (name === "Toshkent" ? -13 : 20) +
           '" class="map-city" text-anchor="middle" font-weight="600" font-size="14" font-family="Arial,sans-serif" fill="' +
           (points.has(name) ? "#f5f9e9" : "#a1b8ad") +
-          '" stroke="#173930" stroke-width="4" paint-order="stroke">' +
+          '" stroke="#202b48" stroke-width="4" paint-order="stroke">' +
           name +
           "</text></g>",
       )
@@ -230,6 +230,6 @@ function truckMarker(t) {
     midX +
     " " +
     midY +
-    ')"><circle r="23" fill="#d5ecaa" opacity=".17"/><rect x="-14" y="-14" width="28" height="28" rx="8" fill="#d5ecaa"/><svg x="-9" y="-9" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#402f13" stroke-width="2"><use href="/icons.svg#Truck"/></svg></g>'
+    ')"><circle r="23" fill="#ffbf9e" opacity=".17"/><rect x="-14" y="-14" width="28" height="28" rx="8" fill="#ffbf9e"/><svg x="-9" y="-9" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#402f13" stroke-width="2"><use href="/icons.svg#Truck"/></svg></g>'
   );
 }

@@ -6,6 +6,7 @@ export default async function Section({
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
-  if (!["yuklar", "avtopark", "xarita", "tahlil"].includes(section)) notFound();
+  if (!["panel", "yuklar", "avtopark", "xarita", "tahlil"].includes(section))
+    notFound();
   return <Page />;
 }

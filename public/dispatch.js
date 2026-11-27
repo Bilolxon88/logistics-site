@@ -6,13 +6,15 @@ import { downloadShipments, renderAnalytics, summarize } from "./analytics.js";
 import { themeButton, toggleTheme } from "./theme.js";
 
 const pages = [
-  ["/", "LayoutDashboard", "Umumiy ko‘rinish"],
+  ["/panel", "LayoutDashboard", "Umumiy ko‘rinish"],
   ["/yuklar", "Package", "Yuklar"],
   ["/avtopark", "Truck", "Avtopark"],
   ["/xarita", "Map", "Reyslar xaritasi"],
   ["/tahlil", "Activity", "Tahlil"],
 ];
-const page = pages.find((p) => p[0] === location.pathname) || pages[0];
+const atHome = location.pathname === "/";
+const page =
+  pages.find((p) => p[0] === location.pathname.replace(/\/$/, "")) || pages[0];
 const dashboard = page === pages[0],
   fleet = page === pages[2],
   mapPage = page === pages[3];
@@ -29,7 +31,9 @@ const state = {
   filter: Object.hasOwn(filters, initialStatus) ? initialStatus : "all",
 };
 const app = document.getElementById("app");
-document.title = page[2] + " · Logistics & Mobility";
+document.title = atHome
+  ? "Logistics & Mobility · Bosh sahifa"
+  : page[2] + " · Logistics & Mobility";
 const actionBtn = (label, action, ico, style = "btn") =>
   '<button class="' +
   style +
@@ -68,59 +72,118 @@ const months = [
   "dekabr",
 ];
 const date = Number(day) + "-" + months[Number(month) - 1] + " " + year;
-app.innerHTML =
-  '<div class="scrim" data-action="menu"></div><aside><a class="brand" href="/"><img src="/favicon.svg" width="38" height="38" alt=""><span>Logistics<em>&amp; Mobility</em></span></a><div class="navlabel">ISH MAYDONI</div><nav>' +
-  pages
-    .map(
-      ([href, i, label]) =>
-        '<a href="' +
-        href +
-        '" ' +
-        (href === page[0] ? 'class="current" aria-current="page"' : "") +
-        ">" +
-        icon(i, 19) +
-        "<span>" +
-        label +
-        "</span></a>",
-    )
-    .join("") +
-  '</nav><div class="aside-bottom"><div class="workspace-icon">' +
-  icon("Warehouse", 21) +
-  '</div><div><b>Demo markazi</b><small>Dispetcher ish joyi</small></div></div></aside><main><header class="top"><div class="crumb">' +
-  '<button class="square mobileMenu" data-action="menu" aria-label="Menyuni ochish" aria-expanded="false">' +
-  icon("Menu", 17) +
-  "</button>" +
-  '<span class="workspace">' +
-  icon("PanelLeft", 17) +
-  ' Ish maydoni</span><span class="slash">/</span><b>' +
-  page[2] +
-  '</b></div><div class="top-actions"><div class="region">' +
-  icon("Globe2", 16) +
-  ' O‘zbekiston</div><div id="theme-control">' +
-  themeButton(icon) +
-  '</div></div></header><div class="canvas"><section class="heading"><div><h1>' +
-  (dashboard ? "Dispetcher paneli" : page[2]) +
-  "</h1><p>" +
-  {
-    "/": "Yuklar, transport va faol reyslar bir joyda.",
-    "/yuklar": "Yuklarni toping, reysga biriktiring va holatini yangilang.",
-    "/avtopark": "Transport vositalari, haydovchilar va yuk sig‘imi.",
-    "/xarita": "Shaharlararo faol reyslarni sxemada kuzating.",
-    "/tahlil":
-      "Yetkazmalar, avtopark sig‘imi va eng yuklama katta yo‘nalishlar.",
-  }[page[0]] +
-  "</p></div>" +
-  actionBtn(
-    analytics ? "CSV yuklash" : fleet ? "Transport qo‘shish" : "Yangi yuk",
-    analytics ? "export" : "new",
-    analytics ? "Download" : "Plus",
-    "btn primary",
-  ) +
-  '</section><div id="content" aria-busy="true"><div class="empty" role="status">Ma’lumotlar yuklanmoqda…</div></div><footer><span>Logistics &amp; Mobility</span><span>' +
-  icon("CalendarDays", 14) +
-  " " +
-  esc(date) +
-  '</span></footer></div></main><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="notice" role="status"></div>';
+function homePage() {
+  const links = [
+    [
+      "/yuklar",
+      "Package",
+      "Yuklar",
+      "Buyurtmani kiriting, mos mashinani tanlang.",
+    ],
+    [
+      "/xarita",
+      "Map",
+      "Reyslar xaritasi",
+      "Faol yo‘nalishlarni 3D sxemada ko‘ring.",
+    ],
+    [
+      "/tahlil",
+      "Activity",
+      "Tahlil",
+      "Yetkazmalar va avtopark yuklamasini baholang.",
+    ],
+  ];
+  return `<header class="home-head">
+    <a class="home-brand" href="/"><img src="/favicon.svg" alt="" width="38" height="38"><strong>Logistics &amp; Mobility</strong></a>
+    <nav class="home-nav" aria-label="Asosiy sahifalar"><a href="/panel">Dispetcher paneli</a><a href="/avtopark">Avtopark</a></nav>
+    <div id="theme-control">${themeButton(icon)}</div>
+  </header>
+  <main class="home-main">
+    <section class="home-hero">
+      <div class="home-intro">
+        <h1>Yukdan<br><em>reysgacha.</em></h1>
+        <p>Shaharlararo yuklarni rejalang, sig‘imi mos transportni toping va yetkazishni bitta paneldan boshqaring.</p>
+        <a class="btn home-cta" href="/panel">${icon("LayoutDashboard", 17)} Dispetcher panelini ochish</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="parcel parcel-small"><i></i><i></i><i></i></div>
+        <div class="parcel parcel-main"><i></i><i></i><i>${icon("Package", 39)}</i></div>
+        <div class="parcel parcel-tall"><i></i><i></i><i></i></div>
+        <div class="hero-route"><span>Toshkent</span><i></i><span>Samarqand</span></div>
+      </div>
+    </section>
+    <section class="home-links" aria-label="Loyiha imkoniyatlari">
+      ${links
+        .map(
+          ([
+            href,
+            symbol,
+            title,
+            detail,
+          ]) => `<a href="${href}" class="home-card">
+        <span class="home-icon">${icon(symbol, 23)}</span><h2>${title}</h2><p>${detail}</p>
+      </a>`,
+        )
+        .join("")}
+    </section>
+  </main>`;
+}
+app.innerHTML = atHome
+  ? homePage()
+  : '<div class="scrim" data-action="menu"></div><aside><a class="brand" href="/"><img src="/favicon.svg" width="38" height="38" alt=""><span>Logistics<em>&amp; Mobility</em></span></a><div class="navlabel">ISH MAYDONI</div><nav><a href="/">' +
+    icon("Globe2", 19) +
+    "<span>Bosh sahifa</span></a>" +
+    pages
+      .map(
+        ([href, i, label]) =>
+          '<a href="' +
+          href +
+          '" ' +
+          (href === page[0] ? 'class="current" aria-current="page"' : "") +
+          ">" +
+          icon(i, 19) +
+          "<span>" +
+          label +
+          "</span></a>",
+      )
+      .join("") +
+    '</nav><div class="aside-bottom"><div class="workspace-icon">' +
+    icon("Warehouse", 21) +
+    '</div><div><b>Demo markazi</b><small>Dispetcher ish joyi</small></div></div></aside><main><header class="top"><div class="crumb">' +
+    '<button class="square mobileMenu" data-action="menu" aria-label="Menyuni ochish" aria-expanded="false">' +
+    icon("Menu", 17) +
+    "</button>" +
+    '<span class="workspace">' +
+    icon("PanelLeft", 17) +
+    ' Ish maydoni</span><span class="slash">/</span><b>' +
+    page[2] +
+    '</b></div><div class="top-actions"><div class="region">' +
+    icon("Globe2", 16) +
+    ' O‘zbekiston</div><div id="theme-control">' +
+    themeButton(icon) +
+    '</div></div></header><div class="canvas"><section class="heading"><div><h1>' +
+    (dashboard ? "Dispetcher paneli" : page[2]) +
+    "</h1><p>" +
+    {
+      "/panel": "Yuklar, transport va faol reyslar bir joyda.",
+      "/yuklar": "Yuklarni toping, reysga biriktiring va holatini yangilang.",
+      "/avtopark": "Transport vositalari, haydovchilar va yuk sig‘imi.",
+      "/xarita": "Shaharlararo faol reyslarni sxemada kuzating.",
+      "/tahlil":
+        "Yetkazmalar, avtopark sig‘imi va eng yuklama katta yo‘nalishlar.",
+    }[page[0]] +
+    "</p></div>" +
+    actionBtn(
+      analytics ? "CSV yuklash" : fleet ? "Transport qo‘shish" : "Yangi yuk",
+      analytics ? "export" : "new",
+      analytics ? "Download" : "Plus",
+      "btn primary",
+    ) +
+    '</section><div id="content" aria-busy="true"><div class="empty" role="status">Ma’lumotlar yuklanmoqda…</div></div><footer><span>Logistics &amp; Mobility</span><span>' +
+    icon("CalendarDays", 14) +
+    " " +
+    esc(date) +
+    '</span></footer></div></main><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="notice" role="status"></div>';
 const content = document.querySelector("#content");
 const active = () => state.trips.filter((t) => t.status === "transit");
 function notify(msg) {
@@ -560,4 +623,4 @@ app.addEventListener("input", (e) => {
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   document.querySelector("#theme-control").innerHTML = themeButton(icon);
 });
-refresh();
+if (!atHome) refresh();
