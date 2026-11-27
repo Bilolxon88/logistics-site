@@ -184,7 +184,7 @@ export function routeMap(trips, selected, zoom = 1) {
           '<path d="' +
           arc(t) +
           '" fill="none" stroke="' +
-          (t.id === selected ? "#ffd176" : "#70cda8") +
+          (t.id === selected ? "#d5ecaa" : "#9cc3e4") +
           '" stroke-width="' +
           (t.id === selected ? 4 : 2.8) +
           '" stroke-linecap="round" ' +
@@ -230,6 +230,6 @@ function truckMarker(t) {
     midX +
     " " +
     midY +
-    ')"><circle r="23" fill="#ffd176" opacity=".17"/><rect x="-14" y="-14" width="28" height="28" rx="8" fill="#ffd176"/><svg x="-9" y="-9" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#402f13" stroke-width="2"><use href="/icons.svg#Truck"/></svg></g>'
+    ')"><circle r="23" fill="#d5ecaa" opacity=".17"/><rect x="-14" y="-14" width="28" height="28" rx="8" fill="#d5ecaa"/><svg x="-9" y="-9" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#402f13" stroke-width="2"><use href="/icons.svg#Truck"/></svg></g>'
   );
 }

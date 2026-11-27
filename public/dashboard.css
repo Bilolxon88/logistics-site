@@ -1,12 +1,12 @@
 :root {
   font-family: Inter, "Segoe UI", Arial, sans-serif;
-  color: #192d29;
-  background: #f6f8f6;
+  color: #233b36;
+  background: #f5f7f8;
   font-size: 16px;
-  --line: #dfe6e0;
-  --muted: #62736c;
-  --dark: #173a31;
-  --lime: #c5f377;
+  --line: #e9eeed;
+  --muted: #69786c;
+  --dark: #164c3e;
+  --lime: #d5ecaa;
 }
 * {
   box-sizing: border-box;
@@ -40,7 +40,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #599c63;
+  outline: 3px solid #52816a;
   outline-offset: 3px;
 }
 button {
@@ -73,7 +73,7 @@ aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: 216px;
-  background: #10342c;
+  background: #164c3e;
   color: #c9d8d0;
   display: flex;
   flex-direction: column;
@@ -132,7 +132,7 @@ nav a:hover {
   color: white;
 }
 nav a.current {
-  background: #c9f37e;
+  background: #d5ecaa;
   color: #193c2c;
   font-weight: 700;
 }
@@ -253,12 +253,12 @@ footer span {
   background: #eef5ed;
 }
 .primary {
-  background: #173e31;
+  background: #236752;
   color: #fff;
-  border-color: #173e31;
+  border-color: #236752;
 }
 .primary:hover {
-  background: #25523f;
+  background: #164c3e;
 }
 .square {
   width: 35px;
@@ -280,7 +280,7 @@ footer span {
   background: white;
   border: 1px solid var(--line);
   border-radius: 13px;
-  box-shadow: 0 2px 4px #173a3104;
+  box-shadow: 0 2px 4px #164c3e04;
 }
 .metric {
   padding: 16px 18px 17px;
@@ -436,11 +436,11 @@ h2 svg {
 }
 .map-mode[aria-pressed="true"] {
   color: #342713;
-  background: #ffd176;
-  border-color: #d8a64c;
+  background: #d5ecaa;
+  border-color: #a7bf79;
 }
 .picked-route {
-  filter: drop-shadow(0 1px 3px #ffd17680);
+  filter: drop-shadow(0 1px 3px #d5ecaa80);
   stroke-dasharray: 1;
   animation: trace-route 510ms ease-out both;
 }
@@ -496,7 +496,7 @@ h2 svg {
   width: 15px;
   height: 2px;
   border-radius: 2px;
-  background: #ffd176;
+  background: #d5ecaa;
 }
 .map-controls {
   position: absolute;
@@ -1228,7 +1228,7 @@ dd {
 }
 .trip-inspector {
   padding: 14px 17px;
-  background: var(--surface-raised, #eff5ef);
+  background: var(--surface-raised, #eff7f1);
   border-top: 1px solid var(--line);
 }
 .inspector-heading,
@@ -1254,7 +1254,7 @@ dd {
   display: block;
   width: 100%;
   margin: 3px 0 6px;
-  accent-color: #599c63;
+  accent-color: #52816a;
 }
 .trip-inspector button {
   padding: 6px 0;
@@ -1313,11 +1313,11 @@ dd {
 }
 .chart-fill.waiting,
 .chart-dot.waiting {
-  background: #d2a241;
+  background: #ba8741;
 }
 .chart-fill.delivered,
 .chart-dot.delivered {
-  background: #6b91c3;
+  background: #6d93b6;
 }
 .chart-dot {
   display: inline-block;
@@ -1425,9 +1425,9 @@ dd {
   color: #e7eee9;
 }
 [data-theme="dark"] .btn.primary {
-  background: #c9f37e;
+  background: #d5ecaa;
   color: #18362a;
-  border-color: #c9f37e;
+  border-color: #d5ecaa;
 }
 [data-theme="dark"] .btn.primary:hover {
   background: #dcffa1;
@@ -1527,5 +1527,53 @@ dd {
   }
   .picked-route {
     animation: none;
+  }
+}
+
+/* Shallow depth makes interactive controls distinct from the data around them. */
+@media (prefers-reduced-motion: no-preference) {
+  .metric-link,
+  .vehicle {
+    transition:
+      transform 230ms cubic-bezier(0.2, 0.75, 0.25, 1),
+      box-shadow 230ms;
+  }
+  .metric-link:focus-visible,
+  .vehicle:focus-visible {
+    transform: perspective(720px) translateY(-3px) rotateX(5deg);
+    box-shadow: 0 8px 16px #164c3e29;
+  }
+  .trip-inspector > * {
+    animation: trip-depth 260ms ease-out both;
+  }
+  dialog[open] {
+    animation: dialog-depth 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .metric-link:hover,
+  .vehicle:hover {
+    transform: perspective(720px) translateY(-4px) rotateX(5deg) rotateY(-3deg);
+    box-shadow: 0 10px 18px #164c3e26;
+  }
+}
+@keyframes trip-depth {
+  from {
+    transform: perspective(550px) translateZ(-15px) rotateY(-5deg);
+    opacity: 0.65;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes dialog-depth {
+  from {
+    transform: perspective(900px) translate3d(0, 12px, -35px) rotateX(9deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
