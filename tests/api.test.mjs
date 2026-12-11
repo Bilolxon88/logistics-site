@@ -58,6 +58,14 @@ test("REST CRUD, server validation, assignment conflicts, restart and empty resu
   await req("shipments", "POST", { ...trip, vehicle_id: null }, 422);
   const s = await req("shipments", "POST", trip, 201);
   await req("shipments", "POST", trip, 409);
+  const brick = await req("shipments", "POST", {
+    ...trip, cargo: "G‘isht va yog‘och", status: "waiting", vehicle_id: null,
+  }, 201);
+  for (const term of ["g'isht", "G’ISHT", "gʻisht", "gʼisht"]) {
+    const results = await req("shipments?q=" + encodeURIComponent(term) + "&status=waiting");
+    assert.deepEqual(results.map((row) => row.id), [brick.id]);
+  }
+  await req("shipments/" + brick.id, "DELETE");
   await req("vehicles/" + v.id, "DELETE", undefined, 409);
   await req("vehicles/" + v.id, "PUT", { ...vehicle, capacity: 3000 }, 409);
   const found = await req("shipments?q=sinov&status=transit");

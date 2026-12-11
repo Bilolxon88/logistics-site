@@ -1,5 +1,7 @@
 import {
   cities,
+  normalizeSearchApostrophes,
+  searchApostrophes,
   statuses,
   shipmentFields,
   vehicleFields,
@@ -26,6 +28,12 @@ const tripView =
   "SELECT s.*, v.model, v.plate, v.driver FROM shipments s LEFT JOIN vehicles v ON v.id=s.vehicle_id";
 const prepare = (db, query, params) =>
   params.length ? db.prepare(query).bind(...params) : db.prepare(query);
+function searchColumn(column) {
+  return searchApostrophes.reduce(
+    (sql, mark) => "replace(" + sql + ", char(" + mark.codePointAt(0) + "), char(39))",
+    "lower(" + column + ")",
+  );
+}
 const labels = {
   weight: "Yuk og‘irligi", capacity: "Transport sig‘imi", vehicle_id: "Transport raqami",
   cargo: "Yuk nomi", origin: "Jo‘natish shahri", destination: "Manzil shahri",
@@ -124,11 +132,12 @@ export async function handleApi(request, db) {
         where.push(
           "(" +
             columns
-              .map((col) => "instr(lower(" + col + "),lower(?))>0")
+              .map((col) => "instr(" + searchColumn(col) + ",lower(?))>0")
               .join(" OR ") +
             ")",
         );
-        params.push(...columns.map(() => q));
+        const term = normalizeSearchApostrophes(q);
+        params.push(...columns.map(() => term));
       }
       const status = url.searchParams.get("status");
       if (status) {

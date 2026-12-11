@@ -7,6 +7,11 @@ export const cities = [
   "Guliston",
   "Qarshi",
 ];
+export const searchApostrophes = ["‘", "’", "ʻ", "ʼ"];
+export function normalizeSearchApostrophes(value) {
+  return searchApostrophes.reduce((text, mark) => text.replaceAll(mark, "'"), value);
+}
+
 export const statuses = {
   waiting: "Kutilmoqda",
   transit: "Yo‘lda",

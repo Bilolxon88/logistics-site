@@ -1,4 +1,4 @@
-import { statuses } from "./domain.js";
+import { normalizeSearchApostrophes, statuses } from "./domain.js";
 import { routeMap } from "./route-map.js";
 import { openForm, openDetails } from "./forms.js";
 import { esc, icon, code, tons, api, empty } from "./ui.js";
@@ -462,7 +462,7 @@ function transportCards(items) {
   );
 }
 function filtered() {
-  const raw = state.query.trim().toLocaleLowerCase(),
+  const raw = normalizeSearchApostrophes(state.query.trim()).toLocaleLowerCase(),
     list = fleet ? state.vehicles : state.trips;
   return list.filter((r) => {
     const status = fleet ? (r.busy ? "busy" : "free") : r.status;
@@ -471,7 +471,7 @@ function filtered() {
       : [r.cargo, r.origin, r.destination, r.driver, r.plate, code(r.id)];
     return (
       (state.filter === "all" || status === state.filter) &&
-      searchable.join(" ").toLocaleLowerCase().includes(raw)
+      normalizeSearchApostrophes(searchable.join(" ")).toLocaleLowerCase().includes(raw)
     );
   });
 }
