@@ -96,6 +96,9 @@ test("REST CRUD, server validation, assignment conflicts, restart and empty resu
     "/avtopark",
     "/xarita",
     "/tahlil",
+    "/yuklar/?status=transit",
+    "/avtopark/",
   ])
-    assert.equal((await fetch(base + page)).status, 200);
+    assert.equal((await fetch(base + page)).status, 200, page);
+  assert.equal((await fetch(base + "/mavjud-emas/")).status, 404);
 });

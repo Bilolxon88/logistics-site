@@ -97,11 +97,8 @@ export function serve(db) {
         res.end(readFileSync(resolve(root, "public", asset)));
         return;
       }
-      if (
-        !["/", "/panel", "/yuklar", "/avtopark", "/xarita", "/tahlil"].includes(
-          url.pathname,
-        )
-      ) {
+      const pagePath = url.pathname.replace(/\/$/, "") || "/";
+      if (!["/", "/panel", "/yuklar", "/avtopark", "/xarita", "/tahlil"].includes(pagePath)) {
         res.writeHead(404);
         res.end("Sahifa topilmadi");
         return;
